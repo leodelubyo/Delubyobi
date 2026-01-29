@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>leo</title>
+<style>
+:root{
+  --bg:#06050a;
+  --glass:rgba(255,255,255,0.04);
+  --muted:#95a0b0;
+  --neon1:#8a5cff;
+  --neon2:#00ffd1;
+  --accent:#00ffd1;
+  --card-radius:20px;
+  --maxw:1100px;
+}
+*{box-sizing:border-box}
+html,body {
+  height:100%;
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  color:#eaf4ff;
+  background:transparent;
+}
+#bgVid {
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  z-index:0;
+  filter:brightness(.32) saturate(1.05);
+  transform:scale(1.03);
+}
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;position:relative;overflow:hidden}
+.wrap{width:100%;max-width:var(--maxw);height:80vh;border-radius:26px;overflow:hidden;position:relative;display:grid;grid-template-columns:44% 56%;box-shadow:0 30px 80px rgba(0,0,0,0.65);transition:filter 0.8s ease;}
+.overlay{position:absolute;inset:0;z-index:1;pointer-events:none}
+.vignette{position:absolute;inset:0;z-index:2;background:radial-gradient(60% 50% at 22% 32%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.48) 70%)}
+.left{position:relative;z-index:3;padding:48px 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.primary-card{width:320px;padding:22px;border-radius:22px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);box-shadow:0 20px 60px rgba(0,0,0,0.55);display:flex;flex-direction:column;align-items:center;gap:12px}
+.avatar-lg{width:170px;height:170px;border-radius:50%;object-fit:cover;border:6px solid rgba(255,255,255,0.06);box-shadow:0 26px 60px rgba(0,0,0,0.6);}
+.name{font-size:26px;font-weight:800;letter-spacing:0.4px}
+.main-meta{color:var(--muted);font-size:14px}
+.typewriter{height:22px;color:#0004ff;font-weight:700}
+.status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.03);font-weight:700}
+.status-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 14px currentColor}
+.right{padding:36px 40px;z-index:3;display:flex;flex-direction:column;justify-content:center}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.handle{font-size:20px;font-weight:800}
+.small-badges{display:flex;gap:8px}
+.small-badges a img{width:22px;height:22px;border-radius:6px;transition:transform .2s}
+.small-badges a:hover img{transform:scale(1.15)}
+.desc{color:var(--muted);margin-top:8px}
+.links-row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.link-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:transform .16s ease, box-shadow .16s ease}
+.link-pill:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.45)}
+.icon-sq{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--neon1),rgba(124,92,255,0.06));}
+.icon-sq img{width:24px;height:24px;}
+.link-text{display:flex;flex-direction:column}
+.link-text .label{font-weight:800}
+.link-text .sub{color:var(--muted);font-size:13px}
+.footer-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:var(--muted);font-size:13px}
+.secondary-wrap{position:absolute;right:26px;top:18px;z-index:6;display:flex;align-items:center;gap:10px}
+.secondary-card{width:120px;padding:8px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;align-items:center;backdrop-filter:blur(8px);text-decoration:none;color:inherit}
+.avatar-sm{width:76px;height:76px;border-radius:14px;object-fit:cover;border:4px solid rgba(255,255,255,0.06)}
+.sm-label{font-weight:700;font-size:13px}
+.sm-sub{color:var(--muted);font-size:12px}
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr;height:auto;min-height:78vh}
+  .secondary-wrap{position:static;margin:12px auto 0}
+  .left{padding:28px}
+  .right{padding:22px}
+  .primary-card{width:260px}
+}
+.audio-controls{position:absolute;bottom:18px;left:18px;display:flex;align-items:center;gap:8px;z-index:6}
+.audio-controls button{padding:6px;border-radius:8px;border:none;outline:none;cursor:pointer;background:transparent;}
+.audio-controls button img{width:24px;height:24px;}
+.audio-controls input{width:120px;padding:6px 10px;border-radius:8px;border:none;outline:none;cursor:pointer;}
+#splash{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  z-index:9999;
+  background:rgba(5, 5, 5, 0.85);
+  transition:opacity 0.9s ease;
+}
+#splash.hidden{opacity:0;pointer-events:none;}
+#splash img{max-width:540px;border-radius:16px;box-shadow:none;}
+</style>
+</head>
+<body>
+<video id="bgVid" playsinline="" muted="" autoplay="" loop="" src="pic/background.mp4"></video>
+<div class="page">
+<div id="splash"><img src="pic/delubyo.png" alt="Enter"></div>
+<div class="wrap" id="wrap">
+<canvas id="overlay" class="overlay"></canvas>
+<div class="vignette"></div>
+<div class="left">
+<div class="primary-card">
+<img id="avatarLg" class="avatar-lg" alt="primary avatar">
+<div class="name" id="fullName">Your Name</div>
+<div class="main-meta" id="metaText">Status � Tagline</div>
+<div class="typewriter" id="typeWriter"></div>
+<div class="status-pill" id="statusPill"><div class="status-dot" id="statusDot"></div><div id="statusLabel">dnd</div></div>
+</div>
+</div>
+<div class="right">
+<div class="header-row">
+<div>
+<div class="handle" id="handle">@yourhandle</div>
+<div class="small-badges" id="smallBadges"></div>
+</div>
+<div id="controls"></div>
+</div>
+<div class="desc" id="desc">I drop edits, clips, and chaos. Links below.</div>
+<div class="links-row" id="linksRow"></div>
+<div class="footer-row">
+<div id="joinedText">Joined 2021</div>
+<div id="viewsText"><img src="../../../design/veiw.png" width="18"> 0</div>
+</div>
+</div>
+<div class="secondary-wrap" id="secondaryWrap">
+<a id="discordLink" class="secondary-card" target="_blank" rel="noopener noreferrer">
+<img id="avatarSm" class="avatar-sm" alt="secondary avatar">
+<div class="sm-label" id="smLabel">Alt</div>
+<div class="sm-sub" id="smSub">Alt tag</div>
+</a>
+</div>
+<audio id="bgAudio" loop=""></audio>
+<div class="audio-controls">
+<button id="playBtn"><img src="../../../design/play.png" alt="Play"></button>
+<button id="pauseBtn"><img src="../../../design/music.png" alt="Pause"></button>
+<input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.5">
+</div>
+</div>
+</div>
+<script>
+const CONFIG={
+  discordId:"1306838878249947136",
+  name:'𝔏𝔈𝔒',
+  handle:'leo NGA',
+  bio:'love',
+  badges:[
+    {img:'../../bio/leo/pic/discord.png',href:'https://discord.gg/QwAJaxm8Fj'},
+    {img:'../../bio/leo/pic/leo.png',href:'https://discord.com/users/1306838878249947136'}
+  ],
+  avatars:{
+    primary:'../../bio/leo/pic/leo.png',
+    secondary: '../../bio/leo/pic/secondary_leo.png'
+  },
+  backgroundAudio:'../../bio/leo/pic/music.mp3',
+  links:[
+    {title:'Discord Server',sub:'Delubyo',href:'https://discord.gg/qGqUmTPgQt',icon:'https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg'},
+    {title:'TikTok',sub:'Watch Nigga',href:'https://www.tiktok.com/@leo328034',icon:'https://cdn-icons-png.flaticon.com/128/3046/3046121.png'},
+    {title:'YouTube',sub:'Watch Nigga',href:'https://www.youtube.com/@Leolang69',icon:'https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/youtube.svg'},
+    {title:'Instagram',sub:'Watch Nigga',href:'https://www.instagram.com/leo.lang69',icon:'https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg'}
+  ],
+  secondaryLabel:'FOLLOW!!',
+  secondarySub:''
+};
+const $=s=>document.querySelector(s);
+const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+function getCreatedAt(id){
+  const discordEpoch=1420070400000n;
+  const snowflake=BigInt(id);
+  const timestamp=Number((snowflake>>22n)+discordEpoch);
+  return new Date(timestamp);
+}
+async function fetchStatus(id = CONFIG.discordId){
+  try{
+    const r = await fetch(`https://api.lanyard.rest/v1/users/${id}`);
+    if(!r.ok){ console.warn('fetchStatus: Lanyard non-OK', r.status); return null; }
+    const json = await r.json();
+    const status = json && json.data && json.data.discord_status;
+    console.debug('fetchStatus', { id, status });
+    return status;
+  }catch(e){ console.error('fetchStatus error', e); return null; }
+}
+
+// Helper to change which Discord user is shown and force an immediate sync
+function syncDiscord(id){
+  if(!id) return;
+  CONFIG.discordId = String(id);
+  console.log('syncDiscord: updated id to', CONFIG.discordId);
+  // immediate sync
+  fetchDiscordProfile();
+  updateStatus();
+}
+function boot(){
+  const audio=$('#bgAudio');
+  audio.src=CONFIG.backgroundAudio;
+  audio.loop=true;
+  audio.volume=0.5;
+  audio.muted=true;
+  $('#fullName').textContent=CONFIG.name;
+  $('#handle').textContent=CONFIG.handle;
+  $('#desc').textContent=CONFIG.bio;
+  $('#smallBadges').innerHTML=CONFIG.badges.map(b=>`<a href="${b.href}" target="_blank"><img src="${b.img}" alt="badge"></a>`).join('');
+  // add a heart emoji before the bio preview
+  $('#metaText').textContent="💖 "+CONFIG.bio.slice(0,60);
+  // ensure the typewriter text is visible (use black)
+  const _tt = document.getElementById('typeWriter'); if(_tt) _tt.style.color = '#0004ff';
+  $('#avatarLg').src=CONFIG.avatars.primary;
+  $('#avatarSm').src=CONFIG.avatars.secondary;
+  $('#smLabel').textContent=CONFIG.secondaryLabel||'Alt';
+  $('#smSub').textContent=CONFIG.secondarySub||'';
+  const created=getCreatedAt(CONFIG.discordId);
+  $('#joinedText').textContent="Joined "+created.getFullYear();
+  document.getElementById("discordLink").href="https://discord.com/users/"+CONFIG.discordId;
+  buildLinks();
+  startTypewriter();
+  initOverlay();
+  floatSecondary();
+  document.getElementById('playBtn').addEventListener('click',()=>audio.play());
+  document.getElementById('pauseBtn').addEventListener('click',()=>audio.pause());
+  document.getElementById('volumeSlider').addEventListener('input',e=>audio.volume=e.target.value);
+  updateStatus();
+}
+async function updateStatus(){
+  const status=await fetchStatus();
+  if(!status)return;
+  const colors={online:"#00ffd1",idle:"#ffaa00",dnd:"#ff4444",offline:"#666"};
+  $('#statusLabel').textContent=status.charAt(0).toUpperCase()+status.slice(1);
+  $('#statusDot').style.color=colors[status]||"#666";
+}
+$('#splash').addEventListener('click',()=>{
+  $('#splash').classList.add('hidden');
+  $('#wrap').style.filter='blur(0)';
+  const audio=$('#bgAudio');
+  audio.muted=false;
+  audio.play().catch(()=>{});
+});
+function buildLinks(){
+  const row=$('#linksRow');
+  row.innerHTML='';
+  CONFIG.links.forEach(it=>{
+    const a=el('a','link-pill');
+    a.href=it.href;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    const ic=el('div','icon-sq');
+    const img=document.createElement('img');
+    img.src=it.icon;
+    img.alt=it.title;
+    ic.appendChild(img);
+    const txt=el('div','link-text');
+    const lab=el('div','label'); lab.textContent=it.title;
+    const sub=el('div','sub'); sub.textContent=it.sub||it.href;
+    txt.append(lab,sub);
+    a.append(ic,txt);
+    row.appendChild(a);
+  });
+}
+fetch('/bio/leo/views.php?increment=1');
+function updateViews() {
+    fetch('/bio/leo/views.php')
+        .then(r => r.text())
+        .then(v => {
+            const count = Number(v.trim()) || 0;
+            $('#viewsText').innerHTML = `<img src="../../../design/veiw.png" width="18" /> ${count.toLocaleString()} views`;
+        })
+        .catch(e => {
+            console.error('Failed to load views', e);
+            $('#viewsText').innerHTML = `<img src="../../../design/veiw.png" width="18" /> 0 views`;
+        });
+}
+setInterval(updateViews, 1000);
+updateViews();
+function startTypewriter(){
+  const elT=$('#typeWriter');
+  const txts=[CONFIG.bio,'Gusto mo tumesting','GARAPAL','.gg/Delubyo','𝔏𝔈𝔒'];
+  let idx=0,i=0;
+  setInterval(()=>{
+    const t=txts[idx];
+    elT.textContent=t.slice(0,i);
+    i++;
+    if(i>t.length+8){i=0;idx=(idx+1)%txts.length}
+  },70);
+}
+function floatSecondary(){
+  const wrap=$('#secondaryWrap');
+  let dir=1;
+  setInterval(()=>{wrap.style.transform='translateY('+(dir*6)+'px)';dir*=-1;},1800);
+}
+function initOverlay(){
+  const c=$('#overlay');
+  const ctx=c.getContext('2d');
+  let w,h,parts=[];
+  function resize(){
+    const r=$('#wrap').getBoundingClientRect();
+    w=c.width=r.width;
+    h=c.height=r.height;
+    parts=[];
+    const count=Math.max(40,Math.floor((w*h)/18000));
+    for(let i=0;i<count;i++)parts.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+0.6,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6});
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    ctx.globalCompositeOperation='lighter';
+    parts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=w;if(p.x>w)p.x=0;
+      if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+      ctx.fillStyle='rgba(138,92,255,'+(0.04+p.r*0.02)+')';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  resize();
+  tick();
+  window.addEventListener('resize',resize);
+}
+(function(){
+  const sm=$('#avatarSm');
+  sm.addEventListener('mouseenter',()=>sm.style.transform='scale(1.06) rotate(-4deg)');
+  sm.addEventListener('mouseleave',()=>sm.style.transform='');
+})();
+boot();
+</script>
+
+
+</body></html>
